@@ -39,7 +39,9 @@ def build_report(data: SemesterData, today: date | None = None) -> str:
                 status = "due today"
             else:
                 status = f"{left}d left"
-            lines.append(f"  #{a.id} [{a.course_code}] {a.title} - due {a.due} ({status})")
+            lines.append(
+                f"  #{a.id} [{a.course_code}] {a.title} - due {a.due} ({status})"
+            )
     return "\n".join(lines)
 
 
@@ -47,14 +49,35 @@ def export_csv(data: SemesterData, path) -> int:
     """Write courses and assignments to *path* as CSV. Return row count."""
     with path.open("w", encoding="utf-8", newline="") as fh:
         writer = csv.writer(fh)
-        writer.writerow(["type", "id", "code", "name", "credit", "score", "title", "due", "done"])
+        writer.writerow(
+            ["type", "id", "code", "name", "credit", "score", "title", "due", "done"]
+        )
         for c in data.courses:
             writer.writerow(
-                ["course", "", c.code, c.name, c.credit,
-                 "" if c.score is None else c.score, "", "", ""]
+                [
+                    "course",
+                    "",
+                    c.code,
+                    c.name,
+                    c.credit,
+                    "" if c.score is None else c.score,
+                    "",
+                    "",
+                    "",
+                ]
             )
         for a in data.assignments:
             writer.writerow(
-                ["assignment", a.id, a.course_code, "", "", "", a.title, a.due.isoformat(), int(a.done)]
+                [
+                    "assignment",
+                    a.id,
+                    a.course_code,
+                    "",
+                    "",
+                    "",
+                    a.title,
+                    a.due.isoformat(),
+                    int(a.done),
+                ]
             )
     return len(data.courses) + len(data.assignments)

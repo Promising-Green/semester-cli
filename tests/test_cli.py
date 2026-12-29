@@ -14,7 +14,9 @@ def run(args, data_path):
 
 
 def seed_course(data_path, code="MATH101", name="高等数学", credit=4):
-    result = run(["course", "add", name, "--code", code, "--credit", str(credit)], data_path)
+    result = run(
+        ["course", "add", name, "--code", code, "--credit", str(credit)], data_path
+    )
     assert result.exit_code == 0
     return result
 
@@ -31,7 +33,9 @@ class TestCourseCommands:
     def test_add_duplicate_code(self, tmp_path):
         data = tmp_path / "s.json"
         seed_course(data)
-        result = run(["course", "add", "另一门", "--code", "MATH101", "--credit", "2"], data)
+        result = run(
+            ["course", "add", "另一门", "--code", "MATH101", "--credit", "2"], data
+        )
         assert result.exit_code == 1
         assert "already exists" in result.output
 
@@ -72,7 +76,9 @@ class TestCourseCommands:
 class TestHwCommands:
     def test_add_requires_existing_course(self, tmp_path):
         data = tmp_path / "s.json"
-        result = run(["hw", "add", "作业", "--course", "NOPE", "--due", "2027-01-01"], data)
+        result = run(
+            ["hw", "add", "作业", "--course", "NOPE", "--due", "2027-01-01"], data
+        )
         assert result.exit_code == 1
         assert "not found" in result.output
 
@@ -88,7 +94,9 @@ class TestHwCommands:
     def test_invalid_due_date(self, tmp_path):
         data = tmp_path / "s.json"
         seed_course(data)
-        result = run(["hw", "add", "作业", "--course", "MATH101", "--due", "2027-13-99"], data)
+        result = run(
+            ["hw", "add", "作业", "--course", "MATH101", "--due", "2027-13-99"], data
+        )
         assert result.exit_code == 1
         assert "YYYY-MM-DD" in result.output
 
@@ -137,7 +145,10 @@ class TestReportAndExport:
     def test_report_overdue(self, tmp_path):
         data = tmp_path / "s.json"
         seed_course(data)
-        run(["hw", "add", "过期作业", "--course", "MATH101", "--due", "2020-01-01"], data)
+        run(
+            ["hw", "add", "过期作业", "--course", "MATH101", "--due", "2020-01-01"],
+            data,
+        )
         result = run(["report"], data)
         assert "overdue" in result.output
 

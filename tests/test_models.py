@@ -17,7 +17,9 @@ class TestParseDueDate:
     def test_valid_date(self):
         assert parse_due_date("2027-01-05") == date(2027, 1, 5)
 
-    @pytest.mark.parametrize("text", ["", "2027-13-01", "05-01-2027", "2027/01/05", "not-a-date"])
+    @pytest.mark.parametrize(
+        "text", ["", "2027-13-01", "05-01-2027", "2027/01/05", "not-a-date"]
+    )
     def test_invalid_date(self, text):
         with pytest.raises(ValidationError, match="expected YYYY-MM-DD"):
             parse_due_date(text)
@@ -71,7 +73,9 @@ class TestAssignment:
         assert a.days_left(date(2027, 1, 12)) == -2
 
     def test_round_trip(self):
-        a = Assignment(id=3, title="实验", course_code="B2", due=date(2026, 12, 30), done=True)
+        a = Assignment(
+            id=3, title="实验", course_code="B2", due=date(2026, 12, 30), done=True
+        )
         assert Assignment.from_dict(a.to_dict()) == a
 
     def test_invalid_id(self):
@@ -91,7 +95,9 @@ class TestSemesterData:
 
     def test_find_assignment(self):
         data = SemesterData(
-            assignments=[Assignment(id=7, title="T", course_code="A1", due=date(2027, 1, 1))]
+            assignments=[
+                Assignment(id=7, title="T", course_code="A1", due=date(2027, 1, 1))
+            ]
         )
         assert data.find_assignment(7) is not None
         assert data.find_assignment(8) is None
@@ -105,7 +111,9 @@ class TestSemesterData:
     def test_round_trip(self):
         data = SemesterData(
             courses=[Course(code="A1", name="X", credit=1, score=90)],
-            assignments=[Assignment(id=1, title="T", course_code="A1", due=date(2027, 1, 1))],
+            assignments=[
+                Assignment(id=1, title="T", course_code="A1", due=date(2027, 1, 1))
+            ],
             next_assignment_id=2,
         )
         assert SemesterData.from_dict(data.to_dict()).to_dict() == data.to_dict()

@@ -101,7 +101,9 @@ def course_score(ctx: click.Context, code: str, score: float) -> None:
 
 @course.command("remove")
 @click.argument("code")
-@click.option("--force", is_flag=True, help="Remove even if unfinished homework exists.")
+@click.option(
+    "--force", is_flag=True, help="Remove even if unfinished homework exists."
+)
 @click.pass_context
 def course_remove(ctx: click.Context, code: str, force: bool) -> None:
     """Remove a course and all of its assignments."""
@@ -129,7 +131,12 @@ def hw() -> None:
 
 @hw.command("add")
 @click.argument("title")
-@click.option("--course", "course_code", required=True, help="Course code the homework belongs to.")
+@click.option(
+    "--course",
+    "course_code",
+    required=True,
+    help="Course code the homework belongs to.",
+)
 @click.option("--due", required=True, help="Due date in YYYY-MM-DD.")
 @click.pass_context
 def hw_add(ctx: click.Context, title: str, course_code: str, due: str) -> None:
@@ -157,7 +164,9 @@ def hw_list(ctx: click.Context, show_all: bool) -> None:
     """List assignments sorted by due date."""
     path: Path = ctx.obj["path"]
     data = load_data(path)
-    items = data.assignments if show_all else [a for a in data.assignments if not a.done]
+    items = (
+        data.assignments if show_all else [a for a in data.assignments if not a.done]
+    )
     items = sorted(items, key=lambda a: (a.due, a.id))
     if not items:
         click.echo("No assignments." if show_all else "No pending assignments.")
@@ -167,7 +176,9 @@ def hw_list(ctx: click.Context, show_all: bool) -> None:
     for a in items:
         left = a.days_left(today)
         mark = "done" if a.done else f"{left}d"
-        click.echo(f"{a.id:>4}  {a.course_code:<12}{a.due.isoformat():<12}{mark:>5}  {a.title}")
+        click.echo(
+            f"{a.id:>4}  {a.course_code:<12}{a.due.isoformat():<12}{mark:>5}  {a.title}"
+        )
 
 
 @hw.command("done")

@@ -25,7 +25,9 @@ def test_save_and_load_round_trip(tmp_path):
 
 def test_saved_file_is_utf8_json(tmp_path):
     path = tmp_path / "semester.json"
-    save_data(path, SemesterData(courses=[Course(code="A1", name="高等数学", credit=1)]))
+    save_data(
+        path, SemesterData(courses=[Course(code="A1", name="高等数学", credit=1)])
+    )
     raw = json.loads(path.read_text(encoding="utf-8"))
     assert raw["courses"][0]["name"] == "高等数学"
 
