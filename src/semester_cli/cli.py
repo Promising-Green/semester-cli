@@ -13,6 +13,7 @@ from semester_cli.models import (
     ValidationError,
     parse_due_date,
 )
+from semester_cli.report import build_report, export_csv
 from semester_cli.storage import StorageError, load_data, save_data
 
 DEFAULT_DATA_FILE = "semester.json"
@@ -174,6 +175,32 @@ def hw_done(ctx: click.Context, assignment_id: int) -> None:
     target.done = True
     save_data(path, data)
     click.echo(f"Marked assignment #{assignment_id} as done")
+
+
+@cli.command("report")
+@click.pass_context
+def report(ctx: click.Context) -> None:
+    """Show a semester overview: deadlines and score summary."""
+    path: Path = ctx.obj["path"]
+    data = load_data(path)
+    click.echo(build_report(data))
+
+
+@cli.command("export")
+@click.option(
+    "--csv",
+    "csv_path",
+    required=True,
+    type=click.Path(path_type=Path),
+    help="Destination CSV file.",
+)
+@click.pass_context
+def export(ctx: click.Context, csv_path: Path) -> None:
+    """Export courses and assignments to a CSV file."""
+    path: Path = ctx.obj["path"]
+    data = load_data(path)
+    count = export_csv(data, csv_path)
+    click.echo(f"Exported {count} row(s) to {csv_path}")
 
 
 def main() -> None:
