@@ -19,7 +19,17 @@ from semester_cli.storage import StorageError, load_data, save_data
 DEFAULT_DATA_FILE = "semester.json"
 
 
-@click.group()
+class SemesterGroup(click.Group):
+    """Click group that turns domain errors into clean CLI messages."""
+
+    def invoke(self, ctx: click.Context) -> object:
+        try:
+            return super().invoke(ctx)
+        except (ValidationError, StorageError) as exc:
+            raise click.ClickException(str(exc)) from exc
+
+
+@click.group(cls=SemesterGroup)
 @click.option(
     "--data",
     "data_path",
@@ -205,11 +215,7 @@ def export(ctx: click.Context, csv_path: Path) -> None:
 
 def main() -> None:
     """Console-script entry point."""
-    try:
-        cli(obj={})
-    except (ValidationError, StorageError) as exc:
-        click.echo(f"Error: {exc}", err=True)
-        raise SystemExit(1) from exc
+    cli(obj={})
 
 
 if __name__ == "__main__":
